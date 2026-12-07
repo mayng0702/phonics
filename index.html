@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A-Z Phonics $98 - 讀音 + 工作紙</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system, "PingFang HK", "Microsoft JhengHei", sans-serif}
+  body{background:#FFF8F0;padding-bottom:80px}
+  .header{background:#FFD93D;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+  .header h1{font-size:22px}
+  .header p{font-size:13px;color:#666}
+  .container{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:20px;padding:20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);margin-bottom:14px}
+  .big-letter{font-size:96px;font-weight:900;line-height:1}
+  .word{font-size:30px;font-weight:700;margin:6px 0}
+  .phonics{font-size:18px;color:#E67E22}
+  .mascot{font-size:70px}
+  .btn{border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+  .btn-yellow{background:#FFD93D}
+  .btn-green{background:#6BCB77;color:#fff}
+  .btn-blue{background:#4D96FF;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .letter-btn{background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 0;cursor:pointer;text-align:center}
+  .letter-btn.active{background:#FFD93D;border-color:#FFD93D}
+  .letter-btn b{display:block;font-size:22px}
+  .letter-btn span{font-size:20px}
+  .ws-item{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .ws-item b{font-size:18px}
+  .ws-item small{color:#888}
+  .small-btn{background:#4D96FF;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+  .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;max-width:520px;margin:0 auto}
+  .tab{flex:1;padding:12px 0;text-align:center;font-size:16px;font-weight:700;cursor:pointer;color:#999}
+  .tab.active{color:#000;border-top:3px solid #FFD93D}
+  .hidden{display:none}
+  /* 打印用 Worksheet */
+  @media print{
+    body *{visibility:hidden}
+    #printArea, #printArea *{visibility:visible}
+    #printArea{position:absolute;left:0;top:0;width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🍎 A-Z Phonics</h1>
+  <p>讀音 + 工作紙 | $98 全套</p>
+</div>
+
+<!-- 分頁 1：讀音 -->
+<div id="page-read" class="container">
+  <div class="card">
+    <div class="mascot" id="mascotEmoji">🍎</div>
+    <div class="big-letter" id="bigLetter">A a</div>
+    <div class="word" id="bigWord">Apple</div>
+    <div class="phonics" id="bigPhonics">A is for Apple. /æ/ /æ/ Apple.</div>
+    <button class="btn btn-yellow" onclick="speakCurrent()">▶ 播放讀音</button>
+    <button class="btn btn-green" onclick="autoPlay()">▶ 自動播 A-Z</button>
+    <button class="btn btn-blue" onclick="stopSpeak()">⏹ 停止</button>
+  </div>
+  <div class="grid" id="letterGrid"></div>
+</div>
+
+<!-- 分頁 2：工作紙 -->
+<div id="page-ws" class="container hidden">
+  <div class="card" style="text-align:left">
+    <h3>🖨️ 工作紙下載</h3>
+    <p style="color:#666;margin-top:6px;font-size:14px">26 張黑白 A4，描字 + 圈字 + 填色，印出嚟即做</p>
+    <button class="btn btn-yellow" onclick="downloadAll()">下載全部 26 張 (逐張打印)</button>
+  </div>
+  <div id="wsList"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('read',this)">🔊 讀音</div>
+  <div class="tab" onclick="showTab('ws',this)">📄 工作紙</div>
+</div>
+
+<!-- 打印區 -->
+<div id="printArea"></div>
+
+<script>
+const DATA = [
+  {L:'A', l:'a', word:'Apple', emoji:'🍎', sound:'A is for Apple. A, a, Apple.'},
+  {L:'B', l:'b', word:'Ball', emoji:'⚽', sound:'B is for Ball. B, b, Ball.'},
+  {L:'C', l:'c', word:'Cat', emoji:'🐱', sound:'C is for Cat. C, c, Cat.'},
+  {L:'D', l:'d', word:'Dog', emoji:'🐶', sound:'D is for Dog. D, d, Dog.'},
+  {L:'E', l:'e', word:'Egg', emoji:'🥚', sound:'E is for Egg. E, e, Egg.'},
+  {L:'F', l:'f', word:'Fish', emoji:'🐟', sound:'F is for Fish. F, f, Fish.'},
+  {L:'G', l:'g', word:'Grapes', emoji:'🍇', sound:'G is for Grapes. G, g, Grapes.'},
+  {L:'H', l:'h', word:'Hat', emoji:'🎩', sound:'H is for Hat. H, h, Hat.'},
+  {L:'I', l:'i', word:'Ice Cream', emoji:'🍦', sound:'I is for Ice Cream. I, i, Ice Cream.'},
+  {L:'J', l:'j', word:'Juice', emoji:'🧃', sound:'J is for Juice. J, j, Juice.'},
+  {L:'K', l:'k', word:'Kite', emoji:'🪁', sound:'K is for Kite. K, k, Kite.'},
+  {L:'L', l:'l', word:'Lion', emoji:'🦁', sound:'L is for Lion. L, l, Lion.'},
+  {L:'M', l:'m', word:'Moon', emoji:'🌙', sound:'M is for Moon. M, m, Moon.'},
+  {L:'N', l:'n', word:'Nose', emoji:'👃', sound:'N is for Nose. N, n, Nose.'},
+  {L:'O', l:'o', word:'Orange', emoji:'🍊', sound:'O is for Orange. O, o, Orange.'},
+  {L:'P', l:'p', word:'Pig', emoji:'🐷', sound:'P is for Pig. P, p, Pig.'},
+  {L:'Q', l:'q', word:'Queen', emoji:'👸', sound:'Q is for Queen. Q, q, Queen.'},
+  {L:'R', l:'r', word:'Rainbow', emoji:'🌈', sound:'R is for Rainbow. R, r, Rainbow.'},
+  {L:'S', l:'s', word:'Sun', emoji:'☀️', sound:'S is for Sun. S, s, Sun.'},
+  {L:'T', l:'t', word:'Tiger', emoji:'🐯', sound:'T is for Tiger. T, t, Tiger.'},
+  {L:'U', l:'u', word:'Umbrella', emoji:'☂️', sound:'U is for Umbrella. U, u, Umbrella.'},
+  {L:'V', l:'v', word:'Violin', emoji:'🎻', sound:'V is for Violin. V, v, Violin.'},
+  {L:'W', l:'w', word:'Whale', emoji:'🐳', sound:'W is for Whale. W, w, Whale.'},
+  {L:'X', l:'x', word:'Box', emoji:'📦', sound:'X is for Box. X, x, Box.'},
+  {L:'Y', l:'y', word:'Yo-yo', emoji:'🪀', sound:'Y is for Yo-yo. Y, y, Yo-yo.'},
+  {L:'Z', l:'z', word:'Zebra', emoji:'🦓', sound:'Z is for Zebra. Z, z, Zebra.'},
+];
+
+let current = 0;
+let auto = false;
+
+function renderGrid(){
+  document.getElementById('letterGrid').innerHTML = DATA.map((d,i)=>`
+    <div class="letter-btn ${i===current?'active':''}" onclick="selectLetter(${i})">
+      <b>${d.L}${d.l}</b><span>${d.emoji}</span><br><small>${d.word}</small>
+    </div>`).join('');
+  document.getElementById('wsList').innerHTML = DATA.map((d,i)=>`
+    <div class="ws-item"><div><b>${d.L}${d.l} - ${d.word}</b><br><small>描字 + 圈字 + 填色</small></div>
+    <button class="small-btn" onclick="printOne(${i})">下載 / 打印</button></div>`).join('');
+}
+function selectLetter(i){
+  current = i;
+  const d = DATA[i];
+  document.getElementById('bigLetter').textContent = d.L + ' ' + d.l;
+  document.getElementById('bigWord').textContent = d.word;
+  document.getElementById('bigPhonics').textContent = d.sound;
+  document.getElementById('mascotEmoji').textContent = d.emoji;
+  renderGrid();
+}
+function speak(text, onEnd){
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.1;
+  // 盡量搵女聲 / 英文聲
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v=>v.lang.includes('en') && v.name.includes('Female')) || voices.find(v=>v.lang.includes('en-US'));
+  if(v) u.voice = v;
+  if(onEnd) u.onend = onEnd;
+  window.speechSynthesis.speak(u);
+}
+function speakCurrent(){ speak(DATA[current].sound); }
+function stopSpeak(){ auto=false; window.speechSynthesis.cancel(); }
+function autoPlay(){
+  auto = true; let i = 0;
+  function next(){
+    if(!auto) return;
+    selectLetter(i);
+    speak(DATA[i].sound, ()=>{
+      i++;
+      if(i < DATA.length && auto) setTimeout(next, 600);
+      else auto = false;
+    });
+  }
+  next();
+}
+function showTab(name, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-read').classList.toggle('hidden', name!=='read');
+  document.getElementById('page-ws').classList.toggle('hidden', name!=='ws');
+}
+
+// Worksheet 產生 + 打印
+function worksheetHTML(d){
+  return `
+  <div style="font-family:sans-serif;padding:20px;max-width:700px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h1 style="font-size:42px">${d.L}${d.l} - ${d.word}</h1>
+      <div style="font-size:70px">${d.emoji}</div>
+    </div>
+    <hr>
+    <h2>1. Trace the letter 描字</h2>
+    <p style="font-size:48px;letter-spacing:10px;color:#999;border:2px dashed #999;padding:10px;text-align:center">${d.L} ${d.L} ${d.L} &nbsp; ${d.l} ${d.l} ${d.l}</p>
+    <p style="font-size:28px;text-align:center">${d.word} ${d.word}</p>
+    <h2>2. Circle the ${d.L} 圈字</h2>
+    <p style="font-size:36px;text-align:center;border:2px solid #000;padding:14px;border-radius:14px">
+      ${d.L} &nbsp; B &nbsp; ${d.l} &nbsp; C &nbsp; ${d.L} &nbsp; ${d.l} &nbsp; D &nbsp; ${d.L}
+    </p>
+    <h2>3. Color the ${d.word} 填色</h2>
+    <div style="font-size:120px;text-align:center;border:2px dashed #000;padding:20px;border-radius:20px">${d.emoji}</div>
+    <p style="text-align:center;color:#888">Name: ________ &nbsp; Date: ________</p>
+  </div>`;
+}
+function printOne(i){
+  const w = window.open('', '_blank');
+  w.document.write('<html><head><title>Worksheet '+DATA[i].L+'</title></head><body>'+worksheetHTML(DATA[i])+'</body></html>');
+  w.document.close();
+  setTimeout(()=>w.print(), 300);
+}
+function downloadAll(){
+  alert('會逐張開出嚟俾你打印 / Save as PDF，記得喺打印時揀 Save as PDF 就可以一次過存 26 張！');
+  DATA.forEach((d,i)=> setTimeout(()=>printOne(i), i*800));
+}
+renderGrid();
+selectLetter(0);
+</script>
+</body>
+</html>
