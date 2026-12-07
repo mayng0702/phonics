@@ -16,6 +16,7 @@
   .word{font-size:30px;font-weight:700;margin:6px 0}
   .phonics{font-size:18px;color:#E67E22}
   .mascot{font-size:70px}
+  .mascot img{width:140px;border-radius:16px}
   .btn{border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
   .btn-yellow{background:#FFD93D}
   .btn-green{background:#6BCB77;color:#fff}
@@ -33,7 +34,7 @@
   .tab{flex:1;padding:12px 0;text-align:center;font-size:16px;font-weight:700;cursor:pointer;color:#999}
   .tab.active{color:#000;border-top:3px solid #FFD93D}
   .hidden{display:none}
-  /* 打印用 Worksheet */
+  .ws-preview{width:100%;border-radius:12px;border:1px solid #eee;margin-top:10px}
   @media print{
     body *{visibility:hidden}
     #printArea, #printArea *{visibility:visible}
@@ -77,37 +78,36 @@
   <div class="tab" onclick="showTab('ws',this)">📄 工作紙</div>
 </div>
 
-<!-- 打印區 -->
 <div id="printArea"></div>
 
 <script>
 const DATA = [
-  {L:'A', l:'a', word:'Apple', emoji:'🍎', sound:'A is for Apple. A, a, Apple.'},
-  {L:'B', l:'b', word:'Ball', emoji:'⚽', sound:'B is for Ball. B, b, Ball.'},
-  {L:'C', l:'c', word:'Cat', emoji:'🐱', sound:'C is for Cat. C, c, Cat.'},
-  {L:'D', l:'d', word:'Dog', emoji:'🐶', sound:'D is for Dog. D, d, Dog.'},
-  {L:'E', l:'e', word:'Egg', emoji:'🥚', sound:'E is for Egg. E, e, Egg.'},
-  {L:'F', l:'f', word:'Fish', emoji:'🐟', sound:'F is for Fish. F, f, Fish.'},
-  {L:'G', l:'g', word:'Grapes', emoji:'🍇', sound:'G is for Grapes. G, g, Grapes.'},
-  {L:'H', l:'h', word:'Hat', emoji:'🎩', sound:'H is for Hat. H, h, Hat.'},
-  {L:'I', l:'i', word:'Ice Cream', emoji:'🍦', sound:'I is for Ice Cream. I, i, Ice Cream.'},
-  {L:'J', l:'j', word:'Juice', emoji:'🧃', sound:'J is for Juice. J, j, Juice.'},
-  {L:'K', l:'k', word:'Kite', emoji:'🪁', sound:'K is for Kite. K, k, Kite.'},
-  {L:'L', l:'l', word:'Lion', emoji:'🦁', sound:'L is for Lion. L, l, Lion.'},
-  {L:'M', l:'m', word:'Moon', emoji:'🌙', sound:'M is for Moon. M, m, Moon.'},
-  {L:'N', l:'n', word:'Nose', emoji:'👃', sound:'N is for Nose. N, n, Nose.'},
-  {L:'O', l:'o', word:'Orange', emoji:'🍊', sound:'O is for Orange. O, o, Orange.'},
-  {L:'P', l:'p', word:'Pig', emoji:'🐷', sound:'P is for Pig. P, p, Pig.'},
-  {L:'Q', l:'q', word:'Queen', emoji:'👸', sound:'Q is for Queen. Q, q, Queen.'},
-  {L:'R', l:'r', word:'Rainbow', emoji:'🌈', sound:'R is for Rainbow. R, r, Rainbow.'},
-  {L:'S', l:'s', word:'Sun', emoji:'☀️', sound:'S is for Sun. S, s, Sun.'},
-  {L:'T', l:'t', word:'Tiger', emoji:'🐯', sound:'T is for Tiger. T, t, Tiger.'},
-  {L:'U', l:'u', word:'Umbrella', emoji:'☂️', sound:'U is for Umbrella. U, u, Umbrella.'},
-  {L:'V', l:'v', word:'Violin', emoji:'🎻', sound:'V is for Violin. V, v, Violin.'},
-  {L:'W', l:'w', word:'Whale', emoji:'🐳', sound:'W is for Whale. W, w, Whale.'},
-  {L:'X', l:'x', word:'Box', emoji:'📦', sound:'X is for Box. X, x, Box.'},
-  {L:'Y', l:'y', word:'Yo-yo', emoji:'🪀', sound:'Y is for Yo-yo. Y, y, Yo-yo.'},
-  {L:'Z', l:'z', word:'Zebra', emoji:'🦓', sound:'Z is for Zebra. Z, z, Zebra.'},
+  {L:'A', l:'a', word:'Apple', emoji:'🍎', sound:'A is for Apple. A, a, Apple.', img:'A.jpg'},
+  {L:'B', l:'b', word:'Ball', emoji:'⚽', sound:'B is for Ball. B, b, Ball.', img:''},
+  {L:'C', l:'c', word:'Cat', emoji:'🐱', sound:'C is for Cat. C, c, Cat.', img:''},
+  {L:'D', l:'d', word:'Dog', emoji:'🐶', sound:'D is for Dog. D, d, Dog.', img:''},
+  {L:'E', l:'e', word:'Egg', emoji:'🥚', sound:'E is for Egg. E, e, Egg.', img:''},
+  {L:'F', l:'f', word:'Fish', emoji:'🐟', sound:'F is for Fish. F, f, Fish.', img:''},
+  {L:'G', l:'g', word:'Grapes', emoji:'🍇', sound:'G is for Grapes. G, g, Grapes.', img:''},
+  {L:'H', l:'h', word:'Hat', emoji:'🎩', sound:'H is for Hat. H, h, Hat.', img:''},
+  {L:'I', l:'i', word:'Ice Cream', emoji:'🍦', sound:'I is for Ice Cream. I, i, Ice Cream.', img:''},
+  {L:'J', l:'j', word:'Juice', emoji:'🧃', sound:'J is for Juice. J, j, Juice.', img:''},
+  {L:'K', l:'k', word:'Kite', emoji:'🪁', sound:'K is for Kite. K, k, Kite.', img:''},
+  {L:'L', l:'l', word:'Lion', emoji:'🦁', sound:'L is for Lion. L, l, Lion.', img:''},
+  {L:'M', l:'m', word:'Moon', emoji:'🌙', sound:'M is for Moon. M, m, Moon.', img:''},
+  {L:'N', l:'n', word:'Nose', emoji:'👃', sound:'N is for Nose. N, n, Nose.', img:''},
+  {L:'O', l:'o', word:'Orange', emoji:'🍊', sound:'O is for Orange. O, o, Orange.', img:''},
+  {L:'P', l:'p', word:'Pig', emoji:'🐷', sound:'P is for Pig. P, p, Pig.', img:''},
+  {L:'Q', l:'q', word:'Queen', emoji:'👸', sound:'Q is for Queen. Q, q, Queen.', img:''},
+  {L:'R', l:'r', word:'Rainbow', emoji:'🌈', sound:'R is for Rainbow. R, r, Rainbow.', img:''},
+  {L:'S', l:'s', word:'Sun', emoji:'☀️', sound:'S is for Sun. S, s, Sun.', img:''},
+  {L:'T', l:'t', word:'Tiger', emoji:'🐯', sound:'T is for Tiger. T, t, Tiger.', img:''},
+  {L:'U', l:'u', word:'Umbrella', emoji:'☂️', sound:'U is for Umbrella. U, u, Umbrella.', img:''},
+  {L:'V', l:'v', word:'Violin', emoji:'🎻', sound:'V is for Violin. V, v, Violin.', img:''},
+  {L:'W', l:'w', word:'Whale', emoji:'🐳', sound:'W is for Whale. W, w, Whale.', img:''},
+  {L:'X', l:'x', word:'Box', emoji:'📦', sound:'X is for Box. X, x, Box.', img:''},
+  {L:'Y', l:'y', word:'Yo-yo', emoji:'🪀', sound:'Y is for Yo-yo. Y, y, Yo-yo.', img:''},
+  {L:'Z', l:'z', word:'Zebra', emoji:'🦓', sound:'Z is for Zebra. Z, z, Zebra.', img:''},
 ];
 
 let current = 0;
@@ -119,7 +119,7 @@ function renderGrid(){
       <b>${d.L}${d.l}</b><span>${d.emoji}</span><br><small>${d.word}</small>
     </div>`).join('');
   document.getElementById('wsList').innerHTML = DATA.map((d,i)=>`
-    <div class="ws-item"><div><b>${d.L}${d.l} - ${d.word}</b><br><small>描字 + 圈字 + 填色</small></div>
+    <div class="ws-item"><div><b>${d.L}${d.l} - ${d.word}</b><br><small>${d.img ? '✅ 已有真圖版' : '描字 + 圈字 + 填色'}</small></div>
     <button class="small-btn" onclick="printOne(${i})">下載 / 打印</button></div>`).join('');
 }
 function selectLetter(i){
@@ -135,7 +135,6 @@ function speak(text, onEnd){
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.1;
-  // 盡量搵女聲 / 英文聲
   const voices = window.speechSynthesis.getVoices();
   const v = voices.find(v=>v.lang.includes('en') && v.name.includes('Female')) || voices.find(v=>v.lang.includes('en-US'));
   if(v) u.voice = v;
@@ -164,8 +163,15 @@ function showTab(name, el){
   document.getElementById('page-ws').classList.toggle('hidden', name!=='ws');
 }
 
-// Worksheet 產生 + 打印
+// Worksheet 產生 + 打印 - A 用 A.jpg 真圖
 function worksheetHTML(d){
+  if(d.img){
+    return `
+    <div style="text-align:center;font-family:sans-serif">
+      <img src="${d.img}" style="width:100%;max-width:700px">
+      <p style="text-align:center;color:#888">Name: ________ &nbsp; Date: ________</p>
+    </div>`;
+  }
   return `
   <div style="font-family:sans-serif;padding:20px;max-width:700px;margin:0 auto">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -189,7 +195,7 @@ function printOne(i){
   const w = window.open('', '_blank');
   w.document.write('<html><head><title>Worksheet '+DATA[i].L+'</title></head><body>'+worksheetHTML(DATA[i])+'</body></html>');
   w.document.close();
-  setTimeout(()=>w.print(), 300);
+  setTimeout(()=>w.print(), 400);
 }
 function downloadAll(){
   alert('會逐張開出嚟俾你打印 / Save as PDF，記得喺打印時揀 Save as PDF 就可以一次過存 26 張！');
