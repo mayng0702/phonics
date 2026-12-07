@@ -16,7 +16,6 @@
   .word{font-size:30px;font-weight:700;margin:6px 0}
   .phonics{font-size:18px;color:#E67E22}
   .mascot{font-size:70px}
-  .mascot img{width:140px;border-radius:16px}
   .btn{border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
   .btn-yellow{background:#FFD93D}
   .btn-green{background:#6BCB77;color:#fff}
@@ -34,15 +33,12 @@
   .tab{flex:1;padding:12px 0;text-align:center;font-size:16px;font-weight:700;cursor:pointer;color:#999}
   .tab.active{color:#000;border-top:3px solid #FFD93D}
   .hidden{display:none}
-  .ws-preview{width:100%;border-radius:12px;border:1px solid #eee;margin-top:10px}
-  @media print{
-    body *{visibility:hidden}
-    #printArea, #printArea *{visibility:visible}
-    #printArea{position:absolute;left:0;top:0;width:100%}
-  }
+  #status{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;display:none;z-index:99}
 </style>
 </head>
 <body>
+
+<div id="status">正在轉 A4 緊...</div>
 
 <div class="header">
   <h1>🍎 A-Z Phonics</h1>
@@ -66,9 +62,9 @@
 <!-- 分頁 2：工作紙 -->
 <div id="page-ws" class="container hidden">
   <div class="card" style="text-align:left">
-    <h3>🖨️ 工作紙下載</h3>
-    <p style="color:#666;margin-top:6px;font-size:14px">26 張黑白 A4，描字 + 圈字 + 填色，印出嚟即做</p>
-    <button class="btn btn-yellow" onclick="downloadAll()">下載全部 26 張 (逐張打印)</button>
+    <h3>🖨️ 工作紙下載 - 自動轉 A4</h3>
+    <p style="color:#666;margin-top:6px;font-size:14px">㩒下載會自動轉做 2480 x 3508 A4 JPG，印出嚟啱啱好一張 A4</p>
+    <button class="btn btn-yellow" onclick="downloadAllA4()">一次過下載全部 26 張 A4</button>
   </div>
   <div id="wsList"></div>
 </div>
@@ -77,8 +73,6 @@
   <div class="tab active" onclick="showTab('read',this)">🔊 讀音</div>
   <div class="tab" onclick="showTab('ws',this)">📄 工作紙</div>
 </div>
-
-<div id="printArea"></div>
 
 <script>
 const DATA = [
@@ -113,14 +107,19 @@ const DATA = [
 let current = 0;
 let auto = false;
 
+function showStatus(txt){
+  const s = document.getElementById('status');
+  s.textContent = txt; s.style.display = 'block';
+  if(txt === '') s.style.display = 'none';
+}
 function renderGrid(){
   document.getElementById('letterGrid').innerHTML = DATA.map((d,i)=>`
     <div class="letter-btn ${i===current?'active':''}" onclick="selectLetter(${i})">
       <b>${d.L}${d.l}</b><span>${d.emoji}</span><br><small>${d.word}</small>
     </div>`).join('');
   document.getElementById('wsList').innerHTML = DATA.map((d,i)=>`
-    <div class="ws-item"><div><b>${d.L}${d.l} - ${d.word}</b><br><small>${d.img ? '✅ 已有真圖版' : '描字 + 圈字 + 填色'}</small></div>
-    <button class="small-btn" onclick="printOne(${i})">下載 / 打印</button></div>`).join('');
+    <div class="ws-item"><div><b>${d.L}${d.l} - ${d.word}</b><br><small>${d.img ? '✅ 真圖版 - 下載自動轉 A4' : '文字版 - 下載自動轉 A4'}</small></div>
+    <button class="small-btn" onclick="downloadA4(${i})">下載 A4</button></div>`).join('');
 }
 function selectLetter(i){
   current = i;
@@ -163,44 +162,91 @@ function showTab(name, el){
   document.getElementById('page-ws').classList.toggle('hidden', name!=='ws');
 }
 
-// Worksheet 產生 + 打印 - A 用 A.jpg 真圖
-function worksheetHTML(d){
+// ============ 核心：自動轉 A4 2480 x 3508 JPG ============
+
+// 1. 將文字版 Worksheet 畫成圖 (B-Z 未有真圖嗰陣用)
+function drawTextWorksheet(ctx, d, W, H){
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#000'; ctx.textAlign = 'left';
+  ctx.font = 'bold 120px sans-serif';
+  ctx.fillText(d.L + d.l + ' - ' + d.word, 180, 300);
+  ctx.font = '60px sans-serif';
+  ctx.fillText('1. Trace 描字', 180, 500);
+  ctx.strokeStyle = '#999'; ctx.setLineDash([20,15]); ctx.lineWidth = 4;
+  ctx.strokeRect(180, 560, W-360, 280);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#999'; ctx.font = '100px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(d.L+' '+d.L+' '+d.L+'  '+d.l+' '+d.l+' '+d.l, W/2, 750);
+  ctx.fillStyle = '#000'; ctx.textAlign = 'left'; ctx.font = '60px sans-serif';
+  ctx.fillText('2. Circle 圈字 - 圈出 ' + d.L, 180, 1000);
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeRect(180, 1060, W-360, 220);
+  ctx.font = '90px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(d.L+'  B  '+d.l+'  C  '+d.L+'  '+d.l, W/2, 1210);
+  ctx.textAlign = 'left'; ctx.font = '60px sans-serif';
+  ctx.fillText('3. Color 填色 - ' + d.word, 180, 1480);
+  ctx.strokeStyle = '#000'; ctx.setLineDash([20,15]); ctx.strokeRect(180, 1540, W-360, 1100);
+  ctx.setLineDash([]);
+  ctx.font = '350px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(d.emoji, W/2, 2350);
+  ctx.font = '40px sans-serif'; ctx.fillStyle = '#888';
+  ctx.fillText('Name: ________    Date: ________', W/2, 2950);
+}
+
+// 2. 下載一張 A4
+function downloadA4(i){
+  const d = DATA[i];
+  showStatus('正在轉 ' + d.L + ' 做 A4 緊...');
+  const W = 2480, H = 3508; // A4 300dpi
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
   if(d.img){
-    return `
-    <div style="text-align:center;font-family:sans-serif">
-      <img src="${d.img}" style="width:100%;max-width:700px">
-      <p style="text-align:center;color:#888">Name: ________ &nbsp; Date: ________</p>
-    </div>`;
+    // 有真圖：讀圖 -> 畫上白色 A4 底 -> 置中放大
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+      // 留 120px 白邊，唔裁走原圖
+      const margin = 120;
+      const maxW = W - margin*2, maxH = H - margin*2;
+      const scale = Math.min(maxW/img.width, maxH/img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      const x = (W - dw)/2, y = (H - dh)/2;
+      ctx.drawImage(img, x, y, dw, dh);
+      saveCanvas(canvas, d.L + '_Worksheet_A4.jpg');
+    };
+    img.onerror = function(){
+      // 搵唔到圖 (例如 A.jpg 未擺埋一齊)，就用文字版頂住
+      alert('搵唔到 ' + d.img + '，請將張圖同 html 擺埋同一個 Folder！而家會先下載文字版。');
+      drawTextWorksheet(ctx, d, W, H);
+      saveCanvas(canvas, d.L + '_Worksheet_A4.jpg');
+    };
+    img.src = d.img;
+  } else {
+    // 冇真圖：直接畫文字版 A4
+    drawTextWorksheet(ctx, d, W, H);
+    saveCanvas(canvas, d.L + '_Worksheet_A4.jpg');
   }
-  return `
-  <div style="font-family:sans-serif;padding:20px;max-width:700px;margin:0 auto">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h1 style="font-size:42px">${d.L}${d.l} - ${d.word}</h1>
-      <div style="font-size:70px">${d.emoji}</div>
-    </div>
-    <hr>
-    <h2>1. Trace the letter 描字</h2>
-    <p style="font-size:48px;letter-spacing:10px;color:#999;border:2px dashed #999;padding:10px;text-align:center">${d.L} ${d.L} ${d.L} &nbsp; ${d.l} ${d.l} ${d.l}</p>
-    <p style="font-size:28px;text-align:center">${d.word} ${d.word}</p>
-    <h2>2. Circle the ${d.L} 圈字</h2>
-    <p style="font-size:36px;text-align:center;border:2px solid #000;padding:14px;border-radius:14px">
-      ${d.L} &nbsp; B &nbsp; ${d.l} &nbsp; C &nbsp; ${d.L} &nbsp; ${d.l} &nbsp; D &nbsp; ${d.L}
-    </p>
-    <h2>3. Color the ${d.word} 填色</h2>
-    <div style="font-size:120px;text-align:center;border:2px dashed #000;padding:20px;border-radius:20px">${d.emoji}</div>
-    <p style="text-align:center;color:#888">Name: ________ &nbsp; Date: ________</p>
-  </div>`;
 }
-function printOne(i){
-  const w = window.open('', '_blank');
-  w.document.write('<html><head><title>Worksheet '+DATA[i].L+'</title></head><body>'+worksheetHTML(DATA[i])+'</body></html>');
-  w.document.close();
-  setTimeout(()=>w.print(), 400);
+
+function saveCanvas(canvas, filename){
+  canvas.toBlob(function(blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    showStatus('✅ 已下載 ' + filename + ' (2480 x 3508 A4)');
+    setTimeout(()=>showStatus(''), 2500);
+  }, 'image/jpeg', 0.95);
 }
-function downloadAll(){
-  alert('會逐張開出嚟俾你打印 / Save as PDF，記得喺打印時揀 Save as PDF 就可以一次過存 26 張！');
-  DATA.forEach((d,i)=> setTimeout(()=>printOne(i), i*800));
+
+function downloadAllA4(){
+  alert('會逐張自動轉 A4 下載，手機可能會彈幾次下載提示，㩒「允許」就得！');
+  DATA.forEach((d,i)=> setTimeout(()=>downloadA4(i), i*1200));
 }
+
 renderGrid();
 selectLetter(0);
 </script>
